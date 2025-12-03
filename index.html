@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="factory-dashboard-fa.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <title>داشبورد مدیریت کارخانه </title>
+</head>
+<body>
+  <nav>
+    <div class="nav-brand"><i class="fas fa-industry"></i> مدیریت کارخانه DayTile</div>
+    <ul class="nav-links">
+      <a href="#" class="nav-link active" onclick="showPage('overview')">نمای کلی</a>
+      <a href="#" class="nav-link" onclick="showPage('crusher')">سنگ شکن</a>
+      <a href="#" class="nav-link" onclick="showPage('ballmill')">بالمیل ها</a>
+      <a href="#" class="nav-link" onclick="showPage('spraydryer')">خشک کن اسپری</a>
+      <a href="#" class="nav-link" onclick="showPage('press')">پرس</a>
+      <a href="#" class="nav-link" onclick="showPage('dryer')">درایر</a>
+      <a href="#" class="nav-link" onclick="showPage('glazing')">لعاب کاری</a>
+      <a href="#" class="nav-link" onclick="showPage('printing')">چاپ</a>
+      <a href="#" class="nav-link" onclick="showPage('kiln')">کوره</a>
+      <a href="#" class="nav-link" onclick="showPage('packaging')">بسته بندی</a>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <!-- Overview Page -->
+    <div class="page active" id="overview">
+      <div class="production-status-section">
+        <div class="status-header">
+          <div class="status-title"><i class="fas fa-chart-line"></i> وضعیت تولید زنده</div>
+          <div class="status-time" id="current-time">درحال بارگذاری...</div>
+        </div>
+        <div class="production-grid">
+          <div class="status-item">
+            <div class="status-item-icon"><i class="fas fa-industry"></i></div>
+            <div class="status-item-value">9</div>
+            <div class="status-item-label">ماشین‌های فعال</div>
+          </div>
+          <div class="status-item idle">
+            <div class="status-item-icon"><i class="fas fa-pause-circle"></i></div>
+            <div class="status-item-value">2</div>
+            <div class="status-item-label">ماشین‌های خاموش</div>
+          </div>
+          <div class="status-item stopped">
+            <div class="status-item-icon"><i class="fas fa-stop-circle"></i></div>
+            <div class="status-item-value">0</div>
+            <div class="status-item-label">ماشین‌های متوقف</div>
+          </div>
+          <div class="status-item">
+            <div class="status-item-icon"><i class="fas fa-percent"></i></div>
+            <div class="status-item-value">87.5%</div>
+            <div class="status-item-label">OEE</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-compress"></i> تعداد ضربات پرس</div>
+          <div class="kpi-value" id="press-strokes">5,240</div>
+          <div class="kpi-subtitle">امروز</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-star"></i> کاشی‌های درجه 2</div>
+          <div class="kpi-value" id="grade2-tiles">18,540</div>
+          <div class="kpi-subtitle">تولید شده</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-trash"></i> کل ضایعات</div>
+          <div class="kpi-value danger" id="total-waste">1,680</div>
+          <div class="kpi-subtitle">کاشی</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-chart-line"></i> نمودار وضعیت تولید</div>
+          <div class="chart-container">
+            <canvas id="chart-production-status"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-chart-pie"></i> درصد درجه 2 و ضربات پرس</div>
+          <div class="chart-container">
+            <canvas id="chart-grade2-ratio"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="granule-silos-container">
+        <div class="chart-title"><i class="fas fa-chart-bar"></i> ظرفیت سیلوهای دانه‌ای (8 سیلو)</div>
+        <div class="granule-silos-grid" id="granule-silos"></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card" style="grid-column: 1/-1;">
+          <div class="chart-title"><i class="fas fa-percent"></i> توزیع درصد پر شدن سیلوها</div>
+          <div class="chart-container">
+            <canvas id="chart-silo-distribution"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="granule-silos-container packaging-section">
+        <div class="section-header">
+          <div class="chart-title"><i class="fas fa-box"></i> توزیع بسته‌های کاشی</div>
+          <p class="section-description">براساس درجه کاشی و ضایعات</p>
+        </div>
+        <div class="packaging-distribution" id="packaging-distribution"></div>
+      </div>
+
+      <div class="notifications-section">
+        <div class="notifications-title"><i class="fas fa-bell"></i> مدیریت هشدارها</div>
+        <form class="notification-form" onsubmit="addNotification(event)">
+    
+        </form>
+        <div class="notification-list" id="notification-list">
+          <div class="notification-item error">
+            <strong>خطا:</strong> افزایش دمای ماشین فشار دهنده تشخیص داده شد
+            <div class="notification-time">5 دقیقه پیش</div>
+          </div>
+          <div class="notification-item">
+            <strong>هشدار:</strong> نوسان درجه حرارت کوره
+            <div class="notification-time">12 دقیقه پیش</div>
+          </div>
+          <div class="notification-item success">
+            <strong>موفقیت:</strong> هدف تولید روزانه محقق شد
+            <div class="notification-time">1 ساعت پیش</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crusher Section -->
+    <div class="page" id="crusher">
+      <h1 class="page-title"><i class="fas fa-cube"></i> سنگ شکن - فرآیند خردکردن</h1>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-weight"></i> مصرف خاک</div>
+          <div class="kpi-value">3,240</div>
+          <div class="kpi-subtitle">تن</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-gem"></i> نوع خاک</div>
+          <div class="kpi-value" style="font-size: 1.4rem;">مخلوط خاک الف</div>
+          <div class="kpi-subtitle">منبع اولیه</div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card" style="grid-column: 1/-1;">
+          <div class="chart-title"><i class="fas fa-water"></i> سطح و وضعیت سیلوها</div>
+          <div class="silos-container" id="crusher-silos"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ball Mill Section -->
+    <div class="page" id="ballmill">
+      <h1 class="page-title"><i class="fas fa-circle"></i> بالمیل - آسیاب و خردکردن</h1>
+      <div class="charts-grid">
+        <div class="chart-card" style="grid-column: 1/-1;">
+          <div class="chart-title"><i class="fas fa-cog"></i> جزئیات آسیاب‌ها</div>
+          <div class="mills-container" id="ballmill-mills"></div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-chart-line"></i> روند ویسکوزیته</div>
+          <div class="chart-container">
+            <canvas id="chart-ballmill-viscosity"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-chart-bar"></i> مقایسه چگالی</div>
+          <div class="chart-container">
+            <canvas id="chart-ballmill-density"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-hourglass"></i> دورهای چرخش</div>
+          <div class="chart-container">
+            <canvas id="chart-ballmill-cycles"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spray Dryer Section -->
+    <div class="page" id="spraydryer">
+      <h1 class="page-title"><i class="fas fa-cloud"></i> خشک کن اسپری و سیلوهای دانه</h1>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-droplet"></i> درصد رطوبت</div>
+          <div class="kpi-value">18.5%</div>
+          <div class="kpi-subtitle">اندازه گیری زنده</div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card" style="grid-column: 1/-1;">
+          <div class="chart-title"><i class="fas fa-chart-bar"></i> موجودی سیلوهای دانه‌ای (8 سیلو)</div>
+          <div class="silos-container" id="spraydryer-silos"></div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-thermometer"></i> روند درجه حرارت</div>
+          <div class="chart-container">
+            <canvas id="chart-spraydryer-temp"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-square"></i> توزیع رطوبت</div>
+          <div class="chart-container">
+            <canvas id="chart-spraydryer-moisture"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Press Section -->
+    <div class="page" id="press">
+      <h1 class="page-title"><i class="fas fa-compress"></i> فشار دهنده - شکل دهی</h1>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-compress"></i> ضربات فشار</div>
+          <div class="kpi-value">5,240</div>
+          <div class="kpi-subtitle">امروز</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-pause"></i> توقف ماشین</div>
+          <div class="kpi-value warning">3</div>
+          <div class="kpi-subtitle">این شیفت</div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-hourglass"></i> زمان دوره فشار</div>
+          <div class="chart-container">
+            <canvas id="chart-press-cycle"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-timeline"></i> خط‌الزمان توقف‌ها</div>
+          <div class="chart-container">
+            <canvas id="chart-press-stoppages"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dryer Section -->
+    <div class="page" id="dryer">
+      <h1 class="page-title"><i class="fas fa-fan"></i>درایر - خشک کردن</h1>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-arrow-right"></i> حجم ورودی</div>
+          <div class="kpi-value">2,450</div>
+          <div class="kpi-subtitle">تن</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-arrow-left"></i> حجم خروجی</div>
+          <div class="kpi-value">2,380</div>
+          <div class="kpi-subtitle">تن</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-warehouse"></i> موجودی</div>
+          <div class="kpi-value">420</div>
+          <div class="kpi-subtitle">تن</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-circle"></i> وضعیت دوره</div>
+          <div class="kpi-value" style="font-size: 1.2rem;">در حال اجرا</div>
+          <div class="kpi-subtitle">2س 15د باقی</div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-chart-line"></i> سطح رطوبت خروجی</div>
+          <div class="chart-container">
+            <canvas id="chart-dryer-moisture"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-chart-bar"></i> مقایسه عملکرد</div>
+          <div class="chart-container">
+            <canvas id="chart-dryer-throughput"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Glazing Section -->
+    <div class="page" id="glazing">
+      <h1 class="page-title"><i class="fas fa-paint-brush"></i> خط لعاب کاری</h1>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-arrow-right"></i> کاشی‌های لعاب شده (ورودی)</div>
+          <div class="kpi-value">8,240</div>
+          <div class="kpi-subtitle">امروز</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-arrow-left"></i> کاشی‌های لعاب شده (خروجی)</div>
+          <div class="kpi-value">8,150</div>
+          <div class="kpi-subtitle">تکمیل شده</div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-chart-bar"></i> مصرف لعاب / شیفت</div>
+          <div class="chart-container">
+            <canvas id="chart-glazing-consumption"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-gauge"></i> کارایی خط</div>
+          <div class="chart-container">
+            <canvas id="chart-glazing-efficiency"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Printing Section -->
+    <div class="page" id="printing">
+      <h1 class="page-title"><i class="fas fa-print"></i> چاپ - تزیین</h1>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-arrow-right"></i> کاشی‌های چاپ شده (ورودی)</div>
+          <div class="kpi-value">6,580</div>
+          <div class="kpi-subtitle">امروز</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-arrow-left"></i> کاشی‌های چاپ شده (خروجی)</div>
+          <div class="kpi-value">6,420</div>
+          <div class="kpi-subtitle">تکمیل شده</div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-chart-bar"></i> مصرف جوهر / طرح</div>
+          <div class="chart-container">
+            <canvas id="chart-printing-ink"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-chart-line"></i> خط‌الزمان سرعت چاپ</div>
+          <div class="chart-container">
+            <canvas id="chart-printing-speed"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kiln Section -->
+    <div class="page" id="kiln">
+      <h1 class="page-title"><i class="fas fa-fire"></i> کوره - سوزاندن</h1>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-cube"></i> موجودی سابلوکس</div>
+          <div class="kpi-value">850</div>
+          <div class="kpi-subtitle">واحد</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-circle"></i> دوره کوره</div>
+          <div class="kpi-value" style="font-size: 1.2rem;">گرم شدن</div>
+          <div class="kpi-subtitle">4 ساعت باقی</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-arrow-right"></i> حجم ورودی</div>
+          <div class="kpi-value">7,850</div>
+          <div class="kpi-subtitle">کاشی</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-arrow-left"></i> حجم خروجی</div>
+          <div class="kpi-value">7,650</div>
+          <div class="kpi-subtitle">کاشی</div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-thermometer"></i> پروفیل درجه حرارت کوره</div>
+          <div class="chart-container">
+            <canvas id="chart-kiln-temp"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title"><i class="fas fa-chart-area"></i> کاشی‌های سوخته / شیفت</div>
+          <div class="chart-container">
+            <canvas id="chart-kiln-fired"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Packaging Section -->
+    <div class="page" id="packaging">
+      <h1 class="page-title"><i class="fas fa-box"></i> بسته بندی</h1>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-pallet"></i> پالت‌های تولید شده</div>
+          <div class="kpi-value">240</div>
+          <div class="kpi-subtitle">امروز</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-arrow-right"></i> حجم ورودی</div>
+          <div class="kpi-value">18,540</div>
+          <div class="kpi-subtitle">کاشی</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><i class="kpi-icon fas fa-arrow-left"></i> حجم خروجی</div>
+          <div class="kpi-value">18,450</div>
+          <div class="kpi-subtitle">بسته‌بندی شده</div>
+        </div>
+      </div>
+      <div class="granule-silos-container packaging-section">
+        <div class="section-header">
+          <div class="chart-title"><i class="fas fa-box"></i> توزیع بسته‌های کاشی</div>
+          <p class="section-description">براساس درجه کاشی و ضایعات</p>
+        </div>
+        <div class="packaging-distribution" id="packaging-dist"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="factory-dashboard-fa.js"></script>
+</body>
+</html>
